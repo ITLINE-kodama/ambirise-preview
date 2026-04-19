@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アンビライズ サイトプレビュー</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Meiryo', 'Hiragino Sans', sans-serif;
+    background: #f0f4f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+    padding: 48px 40px 40px;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+  }
+  .logo {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
+  }
+  h1 {
+    font-size: 18px;
+    color: #1F3864;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+  .sub {
+    font-size: 12px;
+    color: #aaa;
+    margin-bottom: 32px;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    color: #555;
+    text-align: left;
+    margin-bottom: 6px;
+  }
+  input[type="password"] {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #d0d7e2;
+    border-radius: 6px;
+    font-size: 15px;
+    outline: none;
+    transition: border 0.2s;
+    margin-bottom: 16px;
+  }
+  input[type="password"]:focus {
+    border-color: #2E74B5;
+  }
+  button {
+    width: 100%;
+    padding: 13px;
+    background: #1F3864;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  button:hover { background: #2E74B5; }
+  .error {
+    color: #c00;
+    font-size: 12px;
+    margin-top: 10px;
+    display: none;
+  }
+  .footer {
+    margin-top: 28px;
+    font-size: 11px;
+    color: #ccc;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">株式会社アンビライズ</div>
+  <h1>サイトリニューアル プレビュー</h1>
+  <p class="sub">デザイン確認用・社外秘</p>
+  <label for="pw">パスワード</label>
+  <input type="password" id="pw" placeholder="パスワードを入力" autofocus>
+  <button onclick="check()">確認する</button>
+  <p class="error" id="err">パスワードが違います</p>
+  <div class="footer">ご不明な点は担当者までお問い合わせください</div>
+</div>
+
+<script>
+  // セッション中は再入力不要
+  if (sessionStorage.getItem('ambirise_auth') === '1') {
+    location.replace('preview.html');
+  }
+
+  function check() {
+    const val = document.getElementById('pw').value;
+    // SHA-256ハッシュで照合（平文を直接置かない）
+    sha256(val).then(h => {
+      if (h === '3b546614344f894f49a1c2a8020c376f6a815063d5569660445bdb0d235c8e33') {
+        sessionStorage.setItem('ambirise_auth', '1');
+        location.replace('preview.html');
+      } else {
+        document.getElementById('err').style.display = 'block';
+        document.getElementById('pw').value = '';
+        document.getElementById('pw').focus();
+      }
+    });
+  }
+
+  document.getElementById('pw').addEventListener('keydown', e => {
+    if (e.key === 'Enter') check();
+  });
+
+  async function sha256(msg) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+</script>
+</body>
+</html>
